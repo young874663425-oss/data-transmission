@@ -1,6 +1,7 @@
 import csv
 from collections import defaultdict
 from pathlib import Path
+from statistics import median
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -9,6 +10,7 @@ import numpy as np
 def main():
     results = Path(__file__).resolve().parent / "results"
     pairs = defaultdict(dict)
+    heap_phases = defaultdict(list)
 
     with (results / "final.csv").open(encoding="utf-8", newline="") as file:
         for row in csv.DictReader(file):
@@ -22,7 +24,11 @@ def main():
             if method in pairs[key]:
                 raise ValueError(f"Duplicate measurement: {key}, {method}")
             pairs[key][method] = float(row["runtime_ms"])
-
+            if method == "heap":
+                setup = float(row["heap_setup_ms"])
+                allocation = float(row["heap_allocation_ms"])
+                heap_phases[key[:3]].append((setup, allocation))
+            
     groups = defaultdict(list)
     for (tones, rho, source, seed), times in pairs.items():
         if set(times) != {"scan", "heap"}:
@@ -52,7 +58,29 @@ def main():
         writer = csv.DictWriter(file, fieldnames=list(summary[0]))
         writer.writeheader()
         writer.writerows(summary)
+    
+    phase_rows = []
+    for (tones, rho, source), times in sorted(heap_phases.items()):
+        shares = [
+            100 * setup / (setup + allocation)
+            for setup, allocation in times
+            if setup + allocation > 0
+        ]
+        phase_rows.append({
+            "tones": tones,
+            "rho": rho,
+            "gain_source": source,
+            "n_channels": len(times),
+            "median_setup_ms": median(setup for setup, _ in times),
+            "median_allocation_ms": median(allocation for _, allocation in times),
+            "median_setup_share_pct": median(shares) if shares else "",
+        })
 
+    with (results / "heap_phases.csv").open("w", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=list(phase_rows[0]))
+        writer.writeheader()
+        writer.writerows(phase_rows)
+    
     plot_summary(summary, 1, "Normal budget", results / "runtime_normal.png")
     plot_summary(summary, 0.001, "Low-budget stress test", results / "runtime_stress.png")
     print(f"Analyzed {len(pairs)} pairs across {len(summary)} groups.")
