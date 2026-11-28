@@ -34,6 +34,19 @@ def run_case(seed, tones, rho):
         scan, scan_ms = measure(load_bits_scan, gains, budget, gap, bmax)
         heap, heap_ms = measure(load_bits_heap, gains, budget, gap, bmax)
         match = scan == heap
+        
+        setup_times = []
+        allocation_times = []
+
+        for _ in range(7):
+            timed_bits, setup_ms, allocation_ms = load_bits_heap(
+                gains, budget, gap, bmax, timing=True
+            )
+            if timed_bits != heap:
+                raise RuntimeError("Timed heap allocation differs from heap result.")
+
+            setup_times.append(setup_ms)
+            allocation_times.append(allocation_ms)
 
         for method, bits, runtime_ms in (
             ("scan", scan, scan_ms),
@@ -57,6 +70,8 @@ def run_case(seed, tones, rho):
                 "within_budget": bool(energy <= budget + 1e-9),
                 "allocations_match": match,
                 "runtime_ms": runtime_ms,
+                "heap_setup_ms": median(setup_times) if method == "heap" else "",
+                "heap_allocation_ms": ( median(allocation_times) if method == "heap" else ""),
             })
 
     return rows

@@ -1,17 +1,24 @@
 import heapq
+from time import perf_counter_ns
 
+def load_bits_heap(g, budget, gap, bmax, *, timing=False):
+    """用最小堆分配比特，可选返回初始化和分配耗时（毫秒）。"""
+    if timing:
+        start = perf_counter_ns()  # 创建 bits 和堆之前开始计时
 
-def load_bits_heap(g, budget, gap, bmax):
-    """用最小堆在总能量预算内分配整数比特。"""
     bits = [0] * len(g)
     if bmax == 0:
+        if timing:
+            setup_ms = (perf_counter_ns() - start) / 1_000_000
+            return bits, setup_ms, 0.0
         return bits
 
     remaining = budget
-
-    # 元组按成本排序。成本相同时，下标较小的子载波优先。
     heap = [(gap / gain, i) for i, gain in enumerate(g)]
     heapq.heapify(heap)
+
+    if timing:
+        setup_end = perf_counter_ns()  # 初始化结束，分配即将开始
 
     while heap:
         cost, i = heap[0]
@@ -22,9 +29,14 @@ def load_bits_heap(g, budget, gap, bmax):
         remaining -= cost
         bits[i] += 1
 
-        # 没有达到上限时，将该子载波的下一比特成本放回堆。
         if bits[i] < bmax:
             heapq.heappush(heap, (2 * cost, i))
+
+    if timing:
+        allocation_end = perf_counter_ns()  # 整个循环结束后再计时
+        setup_ms = (setup_end - start) / 1_000_000
+        allocation_ms = (allocation_end - setup_end) / 1_000_000
+        return bits, setup_ms, allocation_ms
 
     return bits
 
