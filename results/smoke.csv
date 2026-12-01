@@ -1,5 +1,5 @@
 seed,tones,rho,gain_source,method,total_bits,energy_used,energy_budget,within_budget,allocations_match,runtime_ms,heap_setup_ms,heap_allocation_ms
-0,64,1,g_true,scan,107,63.30077802775764,64,True,True,0.9874,,
-0,64,1,g_true,heap,107,63.30077802775764,64,True,True,0.0647,0.0113,0.0526
-0,64,1,g_hat,scan,111,63.14411890003882,64,True,True,1.0283,,
-0,64,1,g_hat,heap,111,63.14411890003882,64,True,True,0.0666,0.0112,0.0548
+0,64,1,g_true,scan,107,63.30077802775764,64,True,True,1.0339,,
+0,64,1,g_true,heap,107,63.30077802775764,64,True,True,0.0642,0.0111,0.053
+0,64,1,g_hat,scan,111,63.14411890003882,64,True,True,1.057,,
+0,64,1,g_hat,heap,111,63.14411890003882,64,True,True,0.0664,0.011,0.055
