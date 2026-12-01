@@ -165,7 +165,8 @@ figures as PNG files for viewing in VS Code or an image viewer.
 
 I used AI assistance to understand the assignment requirements and the
 bit-loading algorithm, draft and explain parts of the code, and implement
-the min-heap modification.
+the min-heap modification. I also used AI to refine the wording of the
+report and README.
 I ran the verification checks and benchmarks in my local project environment,
 reviewed the generated data and figures, and committed the project files
 in stages.
