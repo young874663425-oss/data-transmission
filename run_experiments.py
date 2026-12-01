@@ -10,7 +10,7 @@ from src.modified import load_bits_heap
 
 
 def measure(loader, gains, budget, gap, bmax):
-    """预热一次，再运行七次，返回比特分配和耗时中位数（毫秒）。"""
+    """Perform one warm-up run followed by seven timed runs, then return the bit allocation and the median runtime in milliseconds."""
     bits = loader(gains, budget, gap, bmax)
     durations_ms = []
 
@@ -23,7 +23,7 @@ def measure(loader, gains, budget, gap, bmax):
 
 
 def run_case(seed, tones, rho):
-    """生成一个信道，对两种信道输入分别比较扫描版和最小堆版。"""
+    """Generate one channel realization and compare the scan and min-heap implementations separately for the true and estimated channel-quality inputs."""
     budget = rho * tones
     gap = 2
     bmax = 8
@@ -52,7 +52,7 @@ def run_case(seed, tones, rho):
             ("scan", scan, scan_ms),
             ("heap", heap, heap_ms),
         ):
-            # 根据最终分配独立重算总能量。
+      
             energy = sum(
                 (gap / gain) * (2**bit_count - 1)
                 for bit_count, gain in zip(bits, gains)
@@ -89,12 +89,12 @@ def main():
     if args.final:
         rows = []
 
-        # 普通条件：每个规模使用 20 个独立的信道种子。
+     
         for tones, first_seed in ((64, 1000), (256, 2000), (1024, 3000)):
             for seed in range(first_seed, first_seed + 20):
                 rows.extend(run_case(seed, tones, rho=1))
 
-        # 压力测试：复用 1024 子载波的信道种子，只降低能量预算。
+  
         for seed in range(3000, 3020):
             rows.extend(run_case(seed, tones=1024, rho=0.001))
 

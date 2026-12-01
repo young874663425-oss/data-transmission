@@ -2,10 +2,10 @@ import numpy as np
 
 
 def make_loading_case(seed, tones=64, taps=8, noise_var=0.1, pilots=20):
-    """生成一个合成多径信道，返回真实和估计的信道质量数组。"""
+    """Generate a synthetic multipath channel and return arrays of true and estimated channel quality."""
     rng = np.random.default_rng(seed)
 
-    # 路径功率随延迟衰减，归一化后总功率为 1。
+  
     power = np.exp(-np.arange(taps) / 2.0)
     power /= power.sum()
     channel_taps = np.sqrt(power / 2.0) * (
@@ -13,13 +13,13 @@ def make_loading_case(seed, tones=64, taps=8, noise_var=0.1, pilots=20):
     )
     h = np.fft.fft(channel_taps, n=tones)
 
-    # 用带噪的单位导频估计每个子载波的信道响应。
+
     shape = (pilots, tones)
     scale = np.sqrt(noise_var / 2.0)
     pilot_noise = scale * (rng.normal(size=shape) + 1j * rng.normal(size=shape))
     h_hat = (h[None, :] + pilot_noise).mean(axis=0)
 
-    # 用独立的纯噪声样本估计噪声方差。
+
     noise_only = scale * (rng.normal(size=shape) + 1j * rng.normal(size=shape))
     variance_hat = np.mean(np.abs(noise_only) ** 2, axis=0)
 

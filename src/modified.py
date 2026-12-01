@@ -2,9 +2,9 @@ import heapq
 from time import perf_counter_ns
 
 def load_bits_heap(g, budget, gap, bmax, *, timing=False):
-    """用最小堆分配比特，可选返回初始化和分配耗时（毫秒）。"""
+    """Allocate bits using a min-heap and optionally return the initialization and allocation times in milliseconds."""
     if timing:
-        start = perf_counter_ns()  # 创建 bits 和堆之前开始计时
+        start = perf_counter_ns() 
 
     bits = [0] * len(g)
     if bmax == 0:
@@ -18,7 +18,7 @@ def load_bits_heap(g, budget, gap, bmax, *, timing=False):
     heapq.heapify(heap)
 
     if timing:
-        setup_end = perf_counter_ns()  # 初始化结束，分配即将开始
+        setup_end = perf_counter_ns()  
 
     while heap:
         cost, i = heap[0]
@@ -33,7 +33,7 @@ def load_bits_heap(g, budget, gap, bmax, *, timing=False):
             heapq.heappush(heap, (2 * cost, i))
 
     if timing:
-        allocation_end = perf_counter_ns()  # 整个循环结束后再计时
+        allocation_end = perf_counter_ns()  
         setup_ms = (setup_end - start) / 1_000_000
         allocation_ms = (allocation_end - setup_end) / 1_000_000
         return bits, setup_ms, allocation_ms
@@ -45,12 +45,12 @@ if __name__ == "__main__":
     from baseline import load_bits_scan
 
     cases = [
-        ([1, 1], 0, 1, 2),   # 零预算
-        ([1, 1], 3, 1, 2),   # 剩余预算买不起下一比特
-        ([1, 1], 4, 1, 2),   # 刚好买得起第三比特，平局时选下标 0
-        ([1, 1], 6, 1, 2),   # 所有子载波达到上限
-        ([1, 1], 10, 1, 0),  # 每个子载波的上限为零
-        ([1, 2, 4], 2, 1, 2),  # 不同信道增益
+        ([1, 1], 0, 1, 2),  
+        ([1, 1], 3, 1, 2),   
+        ([1, 1], 4, 1, 2),   
+        ([1, 1], 6, 1, 2),   
+        ([1, 1], 10, 1, 0),  
+        ([1, 2, 4], 2, 1, 2),  
     ]
 
     for g, budget, gap, bmax in cases:

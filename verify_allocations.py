@@ -9,7 +9,7 @@ from src.modified import load_bits_heap
 
 
 def verify_loader(loader, gains, budget, gap, bmax):
-    """检查输出形状、比特范围、能量预算和输入是否被修改。"""
+    """Check the output shape, bit range, energy budget, and whether the inputs have been modified."""
     original = gains.copy()
     bits = np.asarray(loader(gains, budget, gap, bmax))
 

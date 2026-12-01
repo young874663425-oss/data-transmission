@@ -1,5 +1,5 @@
 def load_bits_scan(g, budget, gap, bmax):
-    """在总能量预算内，为每个子载波分配整数比特。"""
+    """Allocate an integer number of bits to each subcarrier within the total energy budget."""
     bits = [0] * len(g)
     next_cost = [gap / gain for gain in g]
     remaining = budget
